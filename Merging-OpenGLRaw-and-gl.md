@@ -31,3 +31,6 @@ Currently there are 2 similar, but different Haskell packages available for the 
 The differences are not really relevant for users of the package, they are just here for reference.
 * Both `OpenGLRaw` and `gl` generate most of the binding from the XML API description from the OpenGL registry. `OpenGLRaw` has the resulting Haskell files checked in, while `gl` dynamically generates them during build time. Having the generated files checked in removes the need to build various XML-related packages, so it’s more convenient and faster for people just wanting to use OpenGL. Furthermore, when the OpenGL registry has changed, one has to look at the generated files anyway: The cabal file needs an update, perhaps needing some kind of version bump. _Proposal:_ Continue to check in the generated files.
 * `OpenGLRaw` uses a git submodule for an OpenGL registry mirror to get `gl.xml`, while `gl` uses a checked-in version. _Proposal:_ Use a git submodule, it’s a bit more explicit.
+
+# Acknowledgement
+Thanks to Edward Kmett and Gabríel Arthúr Pétursson for their work on `gl`, thereby urging me to do things I would have been too lazy to do otherwise... :wink:
