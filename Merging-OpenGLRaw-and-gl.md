@@ -42,6 +42,20 @@ Currently there are 2 similar, but different Haskell packages available for the 
 
 [_Sven Panne:_ Granted, the interface offered by `gl` is more convenient, but it is wrong in general. If you have code deciding what to do depending on the available extensions, it has to live in the `IO` monad. At some point you have to use `IO` anyway (otherwise nothing will be rendered), so I doubt that requiring `IO` is a problem in practice. My point is: I don't want to oversimplify things, making general stuff impossible just for the sake of simple programs and demos.]
 
+[_Edward Kmett:_ Let me put it this way. You're making a cut here at the wrong thing. If you want multiple contexts in the same program then the entire enterprise we have here is flawed! The entire package we have right now only works if you only ever load up an OpenGL context once and use it. 
+
+To get an environment that works with multiple OpenGL contexts e.g. starting up a core profile, then tearing it down and starting up a compatibility profile, you need entirely separate memoization of all of the functions for every OpenGL context, because if you try to deference _ANY_ opengl operation while in the wrong context we'll memoize an error, and there is no guarantee that if we shutdown the context and start another that we'd get the same thing at all for _anything_ we memoize.
+
+So unless you want the entire API to be IO (.... -> IO ()) you are stuck with some sort of state in your deferencing of OpenGL. We're already thoroughly compromised on this front. There is nothing new about these extensions. If you try to use any of our OpenGL operations before the GL context is up and running you destroy it forever.
+
+The difference is that there is a heck of a lot of utility in being able to write code that looks like
+
+foo | gl_AMD_occlusion_query_event = ...
+
+because once that flag is statically known it can start forwarding through, and we can share the rather convoluted set up of the set of extensions once when it is first forced upon us, and which users otherwise [get wrong constantly](https://github.com/ekmett/gl/issues/11).
+
+Otherwise you are asking every user of the package to come up with their own ad hoc mechanism to half memoize what extensions are available to them, and forcing them to pass that around as some form of environment. This complicates the user experience and gives no real additional safety in the presence of multiple contexts due to the issues above.]
+
 ## Module names
 
 * The module prefix used by `OpenGLRaw` is `Graphics.Rendering.OpenGL.Raw`, while `gl` uses the shorter `Graphics.GL`. `OpenGLRaw`’s prefix is overly long and dates back many years, to a time when there was consensus that this might be a good idea. Nowadays `gl`’s choice looks much saner. Nevertheless, it’s desirable to distinguish the raw binding from any higher-level packages building on it, like `OpenGL`. _Proposal:_ Use `Graphics.GL.Raw` as the prefix.
@@ -76,6 +90,8 @@ Currently there are 2 similar, but different Haskell packages available for the 
 
 [_Sven Panne:_ The problem here is that the enumerant groups are utterly wrong, I'm not sure if there is even a single one which is 100% correct. Using a core profile? Tons of enums are invalid for a lot of entry points. Using an older OpenGL version (e.g. via Mesa)? There are many enums your implementation has never heard of (yet). Using some kind of extension? It's highly probable that your shiny new enum is not listed in the enumerant group. My point is: Wrong documentation is much, much worse than no documentation at all. As a compromise, we could perhaps hyperlink each enumerant group to a separate place with a big, fat warning above each group, this would get rid of the repeated expansion, too.]
 
+[_Edward Kmett:_ I have no objection to linking them off to the side somewhere, just so long as there is some place to go.]
+
 ## Internals
 
 The differences are not really relevant for users of the package, they are just here for reference.
@@ -84,6 +100,8 @@ The differences are not really relevant for users of the package, they are just 
 [_Edward Kmett:_ I have no real objection there. Note: We technically do ship our build artifacts in `gl`, just directly in the autogen folder.]
 
 [_Sven Panne:_ OK, I missed the fact that the autogen folder is shipped, too. Nevertheless, `gl`'s build system still requires the compilation of 4 `hxt`-related packages, which are strictly speaking not necessary anymore when autogen is there. Cutting down the compilation burden on the end-user was part of my motivation to check in the artifacts, and this seems to make sense.]
+
+[_Edward Kmett:_: Like I said, no real objection. =) ]
 
 * `OpenGLRaw` uses a git submodule for an OpenGL registry mirror to get `gl.xml`, while `gl` uses a checked-in version. _Proposal:_ Use a git submodule, it’s a bit more explicit.
 
