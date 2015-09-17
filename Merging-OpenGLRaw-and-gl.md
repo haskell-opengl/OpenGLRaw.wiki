@@ -83,6 +83,8 @@ The differences are not really relevant for users of the package, they are just 
 
 [_Edward Kmett:_ I have no real objection there. Note: We technically do ship our build artifacts in `gl`, just directly in the autogen folder.]
 
+[_Sven Panne:_ OK, I missed the fact that the autogen folder is shipped, too. Nevertheless, `gl`'s build system still requires the compilation of 4 `hxt`-related packages, which are strictly speaking not necessary anymore when autogen is there. Cutting down the compilation burden on the end-user was part of my motivation to check in the artifacts, and this seems to make sense.]
+
 * `OpenGLRaw` uses a git submodule for an OpenGL registry mirror to get `gl.xml`, while `gl` uses a checked-in version. _Proposal:_ Use a git submodule, it’s a bit more explicit.
 
 [_Edward Kmett:_ I confess I'm not a huge fan of git submodules, I can never remember the workflow, but I don't care enough to fight about it.]
