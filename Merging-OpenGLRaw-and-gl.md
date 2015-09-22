@@ -60,19 +60,12 @@ I still think that the convenience argument is bogus. The body of `foo` in your 
 
 ## Module names
 
-* The module prefix used by `OpenGLRaw` is `Graphics.Rendering.OpenGL.Raw`, while `gl` uses the shorter `Graphics.GL`. `OpenGLRaw`’s prefix is overly long and dates back many years, to a time when there was consensus that this might be a good idea. Nowadays `gl`’s choice looks much saner. Nevertheless, it’s desirable to distinguish the raw binding from any higher-level packages building on it, like `OpenGL`. _Proposal:_ Use `Graphics.GL.Raw` as the prefix.
+* The module prefix used by `OpenGLRaw` is `Graphics.Rendering.OpenGL.Raw`, while `gl` uses the shorter `Graphics.GL`. `OpenGLRaw`’s prefix is overly long and dates back many years, to a time when there was consensus that this might be a good idea. Nowadays `gl`’s choice looks much saner. Nevertheless, it’s desirable to distinguish the raw binding from any higher-level packages building on it, like `OpenGL`. _Resolution:_ Use `Graphics.GL.Raw` as the prefix.
 
-[_Edward Kmett:_ We went with the overly terse name because of a limitation in building haddocks on Windows not being able to handle anything longer than the very short names we took. I have no particular objection there.]
+* `gl` uses an additional `Ext` level below `Graphics.GL` for modules containing extensions, but this is superfluous and only makes things more verbose. The extensions are already grouped by their vendor IDs, which form their own sub-namespaces. _Resolution:_ Simply drop `Ext`, this even buys us back 3 characters, which we spend on `Raw` (see item above).
 
-[_Sven Panne:_ Hopefully we will get a GHC 7.10.3 out, which will be able to use command files, so thing would be fine again regardless of the name length.]
+* `OpenGLRaw` uses the module name `VersionXY` for OpenGL versions without profiles, while `gl` uses `StandardXY`. _Proposal:_ Use `VersionXY`, it’s more consistent with the OpenGL CPP defines.
 
-* `gl` uses an additional `Ext` level below `Graphics.GL` for modules containing extensions, but this is superfluous and only makes things more verbose. The extensions are already grouped by their vendor IDs, which form their own sub-namespaces. _Proposal:_ Simply drop `Ext`.
-
-[_Edward Kmett:_ Ext was chosen to keep the names for Standard, etc. from mixing in between a bunch of extensions]
-
-[_Sven Panne:_ I don't really have a strong opinion here, although I still think that `Ext` is superfluous and that `Graphics.GL.Ext.EXT.Foo` looks like a hiccup. :wink:]
-
-* `OpenGLRaw` uses the module name `VersionXY` for OpenGL versions without profiles, while `gl` uses `StandardXY`. _Proposal:_ Use `VersionXY`, it’s more consistent with the OpenGL CPP defines. (no strong preference, though)
 * Although formally OpenGL 3.2 introduced the notion of profiles, the OpenGL registry already does it for 3.0 and 3.1, too. `OpenGLRaw` follows the registry, while `gl` does not. The differences are small, though, only `GL_INDEX`, `GL_TEXTURE_LUMINANCE_TYPE`, and `GL_TEXTURE_INTENSITY_TYPE`. _Resolution:_ Follow the registry.
 
 ## Haddock Documentation
