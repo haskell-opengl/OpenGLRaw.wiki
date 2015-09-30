@@ -10,14 +10,8 @@ Currently there are 2 similar, but different Haskell packages available for the 
 
 [_Sven Panne:_ Using pattern synonyms and dropping support for GHC < 7.8 is fine with me. For people using an older GHC, Hackage still has the old OpenGLRaw versions and should find a build plan for them, so older stuff continues to work.]
 
-* The types of the OpenGL tokes are slightly different, too: `OpenGLRaw` uses the more exact types from the OpenGL registry, i.e. one of `GLbitfield`, `GLenum`, `GLubyte`, `GLuint`, or `GLuint64`, while `gl` always uses `(Num a, Eq a) => a`. _Proposal:_ Use the more exact types, any kind of conversions should be explicit.
-
-[_Edward Kmett:_ The main concern is where the spec gets sloppy and uses the same synonym at different types.]
-
-[_Sven Panne:_ Looking at my OpenGL package there are not that many places where the spec is sloppy, but I could live with more general types, too. But then I would propose `(Integral a, Bits a) => a` for `bitmask` enums and `(Integral a) => a` for the rest.]
-
+* The types of the OpenGL tokes are slightly different, too: `OpenGLRaw` uses the more exact types from the OpenGL registry, i.e. one of `GLbitfield`, `GLenum`, `GLubyte`, `GLuint`, or `GLuint64`, while `gl` always uses `(Num a, Eq a) => a`. OpenGL is actually a bit sloppy regarding its types, but the generality provided by `Num` doesn't help: A survey of the uses of `fromIntegral` in the `OpenGL` package shows that basically all conversions are either due to the type of the value returned by some `glGetFOO` or by an impedance mismatch between OpenGL's types and `Int` (forced by some other library). In both cases, the more liberal type of the tokens wouldn't have helped. _Resolution:_ Use the more exact types, any kind of conversions should be explicit.
 * `OpenGLRaw` has types per OpenGL version (see e.g. [Core45](https://hackage.haskell.org/package/OpenGLRaw-2.5.3.0/docs/Graphics-Rendering-OpenGL-Raw-Core45.html#g:1)), `gl` always exposes all of them (see [Types](https://hackage.haskell.org/package/gl-0.7.7/docs/Graphics-GL-Types.html)). `OpenGLRaw`’s approach is following the spec more closely, e.g. `GLsizeiptr` is only mentioned in OpenGL >= 1.5. _Resolution:_ Use `OpenGLRaw`’s approach.
-
 * The `gl` package exposes OpenGL ES APIs, too, but this is wrong for several reasons (_Proposal:_ Do not expose OpenGL ES stuff, this should live in a separate package):
   * The token values can be API-dependent, and there is actually one example of this: `GL_ACTIVE_PROGRAM_EXT` has the value 0x8259 under OpenGL ES 2, while it has the value 0x8B8D under OpenGL. While this was actually a specification glitch, it is out in the wild now and ignoring it doesn’t it make go away.
   * OpenGL versions of extensions can be completely unrelated to their OpenGL ES versions, see e.g. `GL_EXT_separate_shader_objects`.
