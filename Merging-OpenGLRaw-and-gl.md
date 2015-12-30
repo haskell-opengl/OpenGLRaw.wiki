@@ -5,6 +5,8 @@ Currently there are 2 similar, but different Haskell packages available for the 
 
 ## Haskell API
 
+* `OpenGLRaw` maps C's `void*` to polymorphic pointers like `Ptr a`, while `gl` maps them to the more restrictive `Ptr ()`. _Resolution:_ Use polymorphic pointers, there is already an [issue](https://github.com/ekmett/gl/issues/2) for `gl` to do exactly this.
+
 * The types of the OpenGL tokes are slightly different, too: `OpenGLRaw` uses the more exact types from the OpenGL registry, i.e. one of `GLbitfield`, `GLenum`, `GLubyte`, `GLuint`, or `GLuint64`, while `gl` always uses `(Num a, Eq a) => a`. OpenGL is actually a bit sloppy regarding its types, but the generality provided by `Num` doesn't help: A survey of the uses of `fromIntegral` in the `OpenGL` package shows that basically all conversions are either due to the type of the value returned by some `glGetFOO` or by an impedance mismatch between OpenGL's types and `Int` (forced by some other library). In both cases, the more liberal type of the tokens wouldn't have helped. _Resolution:_ Use the more exact types, any kind of conversions should be explicit.
 * `OpenGLRaw` has types per OpenGL version (see e.g. [Core45](https://hackage.haskell.org/package/OpenGLRaw-2.5.3.0/docs/Graphics-Rendering-OpenGL-Raw-Core45.html#g:1)), `gl` always exposes all of them (see [Types](https://hackage.haskell.org/package/gl-0.7.7/docs/Graphics-GL-Types.html)). `OpenGLRaw`’s approach is following the spec more closely, e.g. `GLsizeiptr` is only mentioned in OpenGL >= 1.5. _Resolution:_ Use `OpenGLRaw`’s approach.
 * The `gl` package exposes OpenGL ES APIs, too, but this is wrong for several reasons (_Proposal:_ Do not expose OpenGL ES stuff, this should live in a separate package):
