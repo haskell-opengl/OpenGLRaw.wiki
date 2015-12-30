@@ -23,6 +23,8 @@ Currently there are 2 similar, but different Haskell packages available for the 
 
 * Extensions in `OpenGLRaw` come in 2 versions when needed (core and compatibility, see e.g. [VertexType2101010RevCore](https://hackage.haskell.org/package/OpenGLRaw-2.5.3.0/docs/Graphics-Rendering-OpenGL-Raw-ARB-VertexType2101010RevCore.html) and [VertexType2101010RevCompatibility](https://hackage.haskell.org/package/OpenGLRaw-2.5.3.0/docs/Graphics-Rendering-OpenGL-Raw-ARB-VertexType2101010RevCompatibility.html)), while `gl` ignores that distinction. _Resolution:_ Do it like `OpenGLRaw`, the OpenGL registry clearly makes it explicit that extensions are profile-dependent in general.
 
+* The top-level module in `gl` exports only the latest core profile, while the corresponding module in `OpenGLRaw` exports the latest compatibility profile plus all extensions. _Resolution:_ Do it like `OpenGLRaw` it will probably break less stuff and it will probably be more stable API-wise.
+
 ## Module names
 
 * The module prefix used by `OpenGLRaw` is `Graphics.Rendering.OpenGL.Raw`, while `gl` uses the shorter `Graphics.GL`. `OpenGLRaw`’s prefix is overly long and dates back many years, to a time when there was consensus that this might be a good idea. Nowadays `gl`’s choice looks much saner. Nevertheless, it’s desirable to distinguish the raw binding from any higher-level packages building on it, like `OpenGL`. _Resolution:_ Use `Graphics.GL`, just like `gl`. The `OpenGL` package can use e.g. `Graphics.OpenGL`, which is hopefully not confusing.
